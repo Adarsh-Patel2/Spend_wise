@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise — Personal Expense Tracker</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Manage your finances with SpendWise, a responsive, beautiful personal expense tracker with local storage storage and interactive charts.">
+  <meta name="theme-color" content="#0f172a">
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="wallet"></i>
+        </div>
+        <div class="logo-text">
+          <h1>SpendWise</h1>
+          <span>Smart Expense Tracker</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <i data-lucide="moon" id="theme-icon"></i>
+        </button>
+        <button id="clear-data-btn" class="btn btn-outline" title="Clear all data">
+          <i data-lucide="trash-2"></i>
+          <span>Clear All</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      <!-- Row 1: Quick Stats Cards -->
+      <section class="stats-row" aria-label="Financial Summary">
+        <!-- Total Spent Card (Gradient) -->
+        <div class="stat-card gradient-card">
+          <div class="card-bg-glow"></div>
+          <div class="stat-header">
+            <span class="stat-title">Total Spent</span>
+            <div class="stat-icon-wrapper">
+              <i data-lucide="trending-up"></i>
+            </div>
+          </div>
+          <div class="stat-value" id="total-spent-val">₹0.00</div>
+          <div class="stat-footer">
+            <span class="stat-trend positive" id="stat-trend-indicator">
+              <i data-lucide="activity"></i>
+              Active Budget
+            </span>
+          </div>
+        </div>
+
+        <!-- Transactions Card -->
+        <div class="stat-card glass-card">
+          <div class="stat-header">
+            <span class="stat-title">Total Transactions</span>
+            <div class="stat-icon-wrapper secondary">
+              <i data-lucide="credit-card"></i>
+            </div>
+          </div>
+          <div class="stat-value" id="total-txs-val">0</div>
+          <div class="stat-footer">
+            <span id="tx-frequency-text">No records logged</span>
+          </div>
+        </div>
+
+        <!-- Top Category Card -->
+        <div class="stat-card glass-card">
+          <div class="stat-header">
+            <span class="stat-title">Top Category</span>
+            <div class="stat-icon-wrapper tertiary">
+              <i data-lucide="pie-chart"></i>
+            </div>
+          </div>
+          <div class="stat-value" id="top-category-val">—</div>
+          <div class="stat-footer">
+            <span id="top-category-spend">₹0.00 spent</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: Analytics Chart & Form -->
+      <div class="analytics-form-split">
+        <!-- Add Expense Card -->
+        <section class="card glass-card form-section" aria-labelledby="add-expense-title">
+          <h2 id="add-expense-title" class="section-title">
+            <i data-lucide="plus-circle"></i> Add New Expense
+          </h2>
+          <form id="expense-form" novalidate>
+            <div class="form-group">
+              <label for="expense-name">Expense Name</label>
+              <div class="input-wrapper">
+                <i data-lucide="tag" class="input-icon"></i>
+                <input type="text" id="expense-name" placeholder="e.g., Grocery Shopping" required autocomplete="off">
+              </div>
+              <span class="error-msg" id="name-error">Please enter a valid expense name.</span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="expense-amount">Amount (₹)</label>
+                <div class="input-wrapper">
+                  <i data-lucide="indian-rupee" class="input-icon"></i>
+                  <input type="number" id="expense-amount" placeholder="0.00" step="0.01" min="0.01" required autocomplete="off">
+                </div>
+                <span class="error-msg" id="amount-error">Enter an amount > 0.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="expense-category">Category</label>
+                <div class="input-wrapper">
+                  <i data-lucide="grid" class="input-icon"></i>
+                  <select id="expense-category" required>
+                    <option value="" disabled selected>Select Category</option>
+                    <option value="Food">Food & Dining</option>
+                    <option value="Transport">Transport & Auto</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Utilities">Utilities & Bills</option>
+                    <option value="Other">Other Expenses</option>
+                  </select>
+                </div>
+                <span class="error-msg" id="category-error">Please select a category.</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="expense-date">Date</label>
+              <div class="input-wrapper">
+                <i data-lucide="calendar" class="input-icon"></i>
+                <input type="date" id="expense-date" required>
+              </div>
+              <span class="error-msg" id="date-error">Please select a valid date.</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <i data-lucide="plus"></i> Add Expense
+            </button>
+          </form>
+        </section>
+
+        <!-- Category Breakdown Chart Card -->
+        <section class="card glass-card chart-section" aria-labelledby="chart-title">
+          <div class="chart-header">
+            <h2 id="chart-title" class="section-title">
+              <i data-lucide="donut"></i> Category Breakdown
+            </h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="category-chart"></canvas>
+            <div id="chart-empty-state" class="chart-empty-state">
+              <i data-lucide="pie-chart" class="large-icon"></i>
+              <p>Add expenses to visualize your spending habits</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Row 3: Transaction List Table -->
+      <section class="card glass-card transactions-section" aria-labelledby="transactions-title">
+        <div class="section-header">
+          <h2 id="transactions-title" class="section-title">
+            <i data-lucide="list"></i> Transaction History
+          </h2>
+          <!-- Search and Filter Controls -->
+          <div class="filters-bar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="search-input" placeholder="Search by name...">
+            </div>
+            <div class="filter-selects">
+              <select id="filter-category" aria-label="Filter by Category">
+                <option value="all">All Categories</option>
+                <option value="Food">Food & Dining</option>
+                <option value="Transport">Transport & Auto</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Utilities">Utilities & Bills</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="sort-order" aria-label="Sort Order">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Amount: High to Low</option>
+                <option value="amount-asc">Amount: Low to High</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Container -->
+        <div class="table-container">
+          <table class="transactions-table" id="transactions-table">
+            <thead>
+              <tr>
+                <th>Expense Name</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th class="text-right">Amount</th>
+                <th class="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-list">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+
+          <!-- Empty Table State -->
+          <div id="empty-state" class="empty-state">
+            <div class="empty-state-icon">
+              <i data-lucide="receipt"></i>
+            </div>
+            <h3>No Expenses Recorded</h3>
+            <p>Fill out the form above to add your first expense and start tracking your budget.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 SpendWise. Crafted for visual excellence and premium utility.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- JS Logic -->
+  <script src="script.js"></script>
+</body>
+</html>
